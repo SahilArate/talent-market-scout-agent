@@ -9,6 +9,8 @@ A human-in-the-loop agent built with LangGraph and LangChain. You give it a role
 
 > The free backend sleeps when idle, so the first request can be slow. A full run takes about a minute or more because of free LLM rate limits.
 
+**Documentation:** [Write-up](docs/WRITEUP.md) · [Logic](docs/LOGIC.md) · [Technology](docs/TECHNICAL.md)
+
 ---
 
 ## Contents
@@ -103,7 +105,7 @@ flowchart TD
 | `check_clarity` | Asks for up to 3 questions if the role or location is ambiguous |
 | `ask_user` | Pauses the graph and records the answer |
 | `plan_search` | Produces role, location, country, title variants and assumptions |
-| `fetch_jobs` | The model calls the `search_jobs` tool; code adds any missed title, then dedupes |
+| `fetch_jobs` | The model calls the `search_jobs` tool; code adds any missed title, then dedupes and removes unrelated titles |
 | `broaden_search` | First retry looks back 90 days; second searches the whole country |
 | `extract_skills` | Reads skills from one batch |
 | `analyse_market` | Computes demand, pay and skills |
@@ -180,16 +182,18 @@ These thresholds are reasoned starting points, not calibrated against hiring out
 | Bad tool call from the model | Falls back to the planned searches |
 | Bad structured output | Falls back to the other model |
 | A skill batch fails | Skipped and noted; the run continues |
+| Unsupported country | Pauses and asks for another location |
+| No postings at all | A fixed honest brief; the model is not called |
 | API keys | Read from environment variables, never written to error messages |
 
 ## 9. Results from real runs
 
 | Request | Postings | Disclosed pay | Median | Saved in |
 |---|---|---|---|---|
-| Data Analyst, Bangalore | 68 | 7 | INR 1,450,000 | `samples/clear-request` |
-| Engineer, Texas (clarified to Software Engineer, Austin) | 93 | 17 | USD 170,000 | `samples/ambiguous-request` |
+| Data Analyst, Bangalore | 33 | 3 | INR 1,450,000 | `samples/clear-request` |
+| Engineer, Texas (clarified to Software Engineer, Austin) | 70 | 8 | USD 178,525 | `samples/ambiguous-request` |
 
-Figures are a snapshot from 13 December 2026.
+Every brief includes a `sources` list of job links behind its figures. Figures are a snapshot from 13 December 2026.
 
 ## 10. Quick start
 
@@ -255,7 +259,8 @@ docs/         write-up
 
 - Adzuna returns short description snippets, so skills are under-counted.
 - Job ads measure demand, not candidate supply.
-- No relevance filter, so broad title variants can add off-target postings.
+- The relevance filter checks job titles only.
+- Results can vary between runs, as the model chooses the title variants.
 - The final retry searches the whole country and mixes in other locations.
 - No currency conversion.
 - Numbers inside the model's wording are not automatically verified.
