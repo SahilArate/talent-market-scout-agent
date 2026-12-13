@@ -1,0 +1,3 @@
+- Question: Which type of engineering are you looking for?
+- Question: Which city or region in Texas would you prefer?
+- Answer: Software engineer, Austin, Texas, USA
