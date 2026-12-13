@@ -50,3 +50,30 @@ def test_skill_variants_count_once_per_posting():
 def test_duplicate_postings_are_removed():
     jobs = [job("1", company="Acme"), job("2", title="data analyst ", company="ACME")]
     assert len(dedupe(jobs)) == 1
+
+def test_no_postings_gives_an_honest_brief_without_the_model():
+    from scout.nodes.brief import write_brief
+    from scout.schemas.analysis import MarketAnalysis
+    from scout.schemas.plan import SearchPlan
+    from scout.services.demand import demand_stats
+
+    plan = SearchPlan(role="Falconer", location="Leh", country="in", title_variants=["Falconer"])
+    empty = MarketAnalysis(demand=demand_stats([]), salary=salary_stats([], "in"))
+    state = {"plan": plan, "analysis": empty, "notes": ["Job search failed: HTTP 500"]}
+    brief = write_brief(state)["brief"]
+    assert brief.summary.startswith("The jobs search failed.")
+    assert brief.insights == []
+
+
+def test_no_postings_gives_an_honest_brief_without_the_model():
+    from scout.nodes.brief import write_brief
+    from scout.schemas.analysis import MarketAnalysis
+    from scout.schemas.plan import SearchPlan
+    from scout.services.demand import demand_stats
+
+    plan = SearchPlan(role="Falconer", location="Leh", country="in", title_variants=["Falconer"])
+    empty = MarketAnalysis(demand=demand_stats([]), salary=salary_stats([], "in"))
+    state = {"plan": plan, "analysis": empty, "notes": ["Job search failed: HTTP 500"]}
+    brief = write_brief(state)["brief"]
+    assert brief.summary.startswith("The jobs search failed.")
+    assert brief.insights == []

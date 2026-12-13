@@ -35,9 +35,30 @@ def _outlook(analysis: MarketAnalysis) -> tuple[str, str]:
     return "Favourable", f"Limited competing demand, directional only: {facts}"
 
 
+def _empty_brief(state: ScoutState) -> MarketBrief:
+    """With no postings there is nothing to summarise, so the model is not called."""
+    notes = state.get("notes", [])
+    failed = any("failed" in note or "skipped" in note for note in notes)
+    cause = "The jobs search failed." if failed else "No matching job ads were found."
+    return MarketBrief(
+        summary=f"{cause} No market conclusions can be drawn from this run.",
+        insights=[],
+        recommendations=Recommendations(
+            job_title=state["plan"].role,
+            salary_band="No salary data.",
+            top_skills=[],
+        ),
+        outlook="Hard to fill",
+        outlook_reason=f"{cause} This is a cautious default, not a measurement.",
+        run_notes=state.get("answers", []) + notes,
+    )
+
+
 def write_brief(state: ScoutState) -> dict:
     """Model writes the wording; code adds numbers, confidence and outlook."""
     plan, analysis = state["plan"], state["analysis"]
+    if analysis.demand.total_postings == 0:
+        return {"brief": _empty_brief(state)}
 
     def structured(tier):
         return get_llm(tier).with_structured_output(BriefDraft, method="json_schema")
