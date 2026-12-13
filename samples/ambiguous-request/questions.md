@@ -1,3 +1,3 @@
-- Question: Which type of engineering are you looking for?
-- Question: Which city or region in Texas would you prefer?
+- Question: Which type of Engineer are you looking for? (e.g., Software, Civil, Mechanical, Electrical)
+- Question: Which city or region in Texas is the position based in?
 - Answer: Software engineer, Austin, Texas, USA
