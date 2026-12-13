@@ -5,6 +5,8 @@ export interface HiringRequest {
   location: string;
   country?: string;
   currency?: string;
+  seniority?: string;
+  work_mode?: string;
 }
 
 export interface Insight {
