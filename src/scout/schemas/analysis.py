@@ -18,6 +18,7 @@ class SalaryStats(BaseModel):
     p25: float | None = None
     median: float | None = None
     p75: float | None = None
+    job_ids: list[str] = Field(default_factory=list)  # evidence
 
 
 class SkillStat(BaseModel):

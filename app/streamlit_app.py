@@ -6,7 +6,7 @@ from langgraph.types import Command
 
 from scout.graph.builder import build_graph
 from scout.schemas.request import CountryCode, HiringRequest
-from scout.services.report import to_markdown
+from scout.services.report import brief_title, to_markdown
 
 STEPS = {
     "check_clarity": "Checked the request",

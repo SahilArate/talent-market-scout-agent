@@ -27,6 +27,10 @@ def salary_stats(jobs: list[Job], country: str) -> SalaryStats:
 
     stats = SalaryStats(
         currency=CURRENCY[country],
+        job_ids=[
+            j.id for j in jobs
+            if not j.salary_is_predicted and (v := _midpoint(j)) and v in kept
+        ],
         disclosed_count=len(kept),
         predicted_count=predicted,
         excluded_count=len(values) - len(kept),

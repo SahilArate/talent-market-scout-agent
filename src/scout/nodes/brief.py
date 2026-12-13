@@ -54,6 +54,16 @@ def _empty_brief(state: ScoutState) -> MarketBrief:
     )
 
 
+def _sources(state: ScoutState) -> dict[str, list[str]]:
+    """Posting links behind each figure, so every number can be checked."""
+    analysis = state["analysis"]
+    urls = {job.id: job.url for job in state.get("jobs", []) if job.url}
+    groups = {"All postings analysed": list(urls)}
+    groups["Disclosed salaries"] = analysis.salary.job_ids
+    groups |= {f"Skill: {s.skill}": s.job_ids for s in analysis.skills[:5]}
+    return {name: [urls[i] for i in ids if i in urls] for name, ids in groups.items()}
+
+
 def write_brief(state: ScoutState) -> dict:
     """Model writes the wording; code adds numbers, confidence and outlook."""
     plan, analysis = state["plan"], state["analysis"]
@@ -68,7 +78,7 @@ def write_brief(state: ScoutState) -> dict:
         PROMPT.format(
             role=plan.role,
             location=plan.location or plan.country,
-            figures=analysis.model_dump_json(exclude={"skills": {"__all__": {"job_ids"}}}),
+            figures=analysis.model_dump_json(exclude={"salary": {"job_ids"}, "skills": {"__all__": {"job_ids"}}}),
         )
     )
 
@@ -89,5 +99,6 @@ def write_brief(state: ScoutState) -> dict:
         outlook=outlook,
         outlook_reason=reason,
         run_notes=state.get("answers", []) + state.get("notes", []),
+        sources=_sources(state),
     )
     return {"brief": brief}

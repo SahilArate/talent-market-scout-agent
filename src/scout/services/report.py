@@ -29,4 +29,9 @@ def to_markdown(brief: MarketBrief, title: str) -> str:
         "## Run notes",
     ]
     lines += [f"- {note}" for note in brief.run_notes]
+    if brief.sources:
+        lines += ["", "## Sources"]
+        for name, urls in brief.sources.items():
+            links = " ".join(f"[{n}]({url})" for n, url in enumerate(urls, 1))
+            lines.append(f"- **{name}** ({len(urls)}): {links or 'none'}")
     return "\n".join(lines) + "\n"

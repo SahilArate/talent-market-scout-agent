@@ -6,7 +6,7 @@ from functools import lru_cache
 
 from scout.api.schemas import JobLink, RunEvent, SkillEvidence
 from scout.graph.builder import build_graph
-from scout.services.report import to_markdown
+from scout.services.report import brief_title, to_markdown
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,16 @@ def is_waiting(run_id: str) -> bool:
 
 def _evidence(values: dict) -> list[SkillEvidence]:
     jobs = {job.id: job for job in values.get("jobs", [])}
-    return [
+    pay_ids = values["analysis"].salary.job_ids
+    pay = SkillEvidence(
+        skill="Disclosed salaries",
+        job_count=len(pay_ids),
+        jobs=[
+            JobLink(title=jobs[i].title, company=jobs[i].company, url=jobs[i].url)
+            for i in pay_ids
+        ],
+    )
+    return [pay] + [
         SkillEvidence(
             skill=skill.skill,
             job_count=skill.job_count,
@@ -68,11 +77,11 @@ def stream_run(run_id: str, graph_input) -> Iterator[RunEvent]:
             return
 
         values = snapshot.values
-        brief, request = values["brief"], values["request"]
+        brief = values["brief"]
         yield RunEvent(
             type="result",
             run_id=run_id,
-            brief = values["brief"]
+            brief=brief,
             markdown=to_markdown(brief, brief_title(values["plan"])),
             evidence=_evidence(values),
         )

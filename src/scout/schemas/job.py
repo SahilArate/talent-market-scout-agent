@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 from pydantic import BaseModel
@@ -31,5 +32,5 @@ class Job(BaseModel):
             salary_min=raw.get("salary_min"),
             salary_max=raw.get("salary_max"),
             salary_is_predicted=raw.get("salary_is_predicted") or False,
-            url=raw.get("redirect_url"),
+            url=re.sub(r"(?<=[?&])utm_[a-z]+=[^&]*&?", "", raw.get("redirect_url") or "").rstrip("?&") or None,
         )

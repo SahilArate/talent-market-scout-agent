@@ -40,3 +40,4 @@ class MarketBrief(BaseModel):
     outlook: Outlook
     outlook_reason: str
     run_notes: list[str]
+    sources: dict[str, list[str]] = Field(default_factory=dict)

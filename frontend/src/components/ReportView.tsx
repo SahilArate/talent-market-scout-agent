@@ -58,7 +58,7 @@ export function ReportView({ result }: { result: RunResult }) {
       </section>
 
       <section className={card}>
-        <h2 className="mb-2 font-semibold">Evidence behind the skills</h2>
+        <h2 className="mb-2 font-semibold">Evidence behind the numbers</h2>
         {evidence.map((item) => (
           <details key={item.skill} className="border-t border-slate-100 py-2">
             <summary className="cursor-pointer">{item.skill}: {item.job_count} postings</summary>
