@@ -14,6 +14,8 @@ def main() -> None:
     parser.add_argument("location")
     parser.add_argument("--country", help="two-letter code, e.g. in or us")
     parser.add_argument("--currency", help="e.g. INR or USD")
+    parser.add_argument("--seniority", choices=["junior", "mid", "senior", "lead"])
+    parser.add_argument("--work-mode", choices=["onsite", "hybrid", "remote"])
     parser.add_argument("--save", help="folder name under samples/")
     args = parser.parse_args()
 
@@ -22,6 +24,8 @@ def main() -> None:
         location=args.location,
         country=args.country,
         currency=args.currency,
+        seniority=args.seniority,
+        work_mode=args.work_mode,
     )
     graph = build_graph()
     config = {"configurable": {"thread_id": "cli"}, "max_concurrency": 2}
