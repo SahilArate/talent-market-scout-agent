@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
+/* Light theme only, whatever the device setting is. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #eef2ff 0, #f8fafc 320px) no-repeat #f8fafc;
+  color: #0f172a;
+}
+
+input,
+select,
+option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+input,
+select {
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #4f46e5;
+  outline-offset: 1px;
+}
+
+main header {
+  text-align: center;
+  padding-bottom: 0.75rem;
+}
+
+main header h1 {
+  letter-spacing: -0.02em;
+}
+
+main form,
+main section,
+main ol {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px rgb(15 23 42 / 0.06);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.95);
 }
