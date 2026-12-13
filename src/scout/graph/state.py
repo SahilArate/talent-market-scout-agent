@@ -4,6 +4,7 @@ from typing import Annotated, TypedDict
 from scout.schemas.request import HiringRequest
 from scout.schemas.job import Job
 from scout.schemas.plan import SearchPlan
+from scout.schemas.analysis import MarketAnalysis
 
 
 class ScoutState(TypedDict, total=False):
@@ -16,3 +17,5 @@ class ScoutState(TypedDict, total=False):
     notes: Annotated[list[str], operator.add]  # run notes for the brief
     plan: SearchPlan  # how we will search
     jobs: list[Job]  # unique postings found so far
+    skills_by_job: Annotated[dict[str, list[str]], operator.or_]  # merged batches
+    analysis: MarketAnalysis  # demand, pay and skills
