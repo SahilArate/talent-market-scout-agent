@@ -2,6 +2,8 @@ import operator
 from typing import Annotated, TypedDict
 
 from scout.schemas.request import HiringRequest
+from scout.schemas.job import Job
+from scout.schemas.plan import SearchPlan
 
 
 class ScoutState(TypedDict, total=False):
@@ -12,3 +14,5 @@ class ScoutState(TypedDict, total=False):
     answers: Annotated[list[str], operator.add]  # user replies, appended
     retry_count: int  # times the search was broadened (max 2)
     notes: Annotated[list[str], operator.add]  # run notes for the brief
+    plan: SearchPlan  # how we will search
+    jobs: list[Job]  # unique postings found so far
