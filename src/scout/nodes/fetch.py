@@ -12,21 +12,25 @@ MAX_CALLS = 3
 
 
 def _model_tool_calls(plan: SearchPlan) -> list[dict]:
-    """Let the model choose the searches, with a plain fallback if it fails."""
+    """Model-chosen searches, plus any planned title it left out."""
     try:
         llm = get_llm("smart").bind_tools([search_jobs], tool_choice="required")
         calls = llm.invoke(PROMPT.format(plan=plan.model_dump_json())).tool_calls
     except Exception:  # malformed tool call or provider error
         calls = []
-    return calls[:MAX_CALLS] or [
+    searched = {str(c["args"].get("title", "")).lower() for c in calls}
+    share = plan.target_count // len(plan.title_variants)
+    calls += [
         {
             "type": "tool_call",
-            "id": f"fallback-{i}",
+            "id": f"planned-{i}",
             "name": "search_jobs",
-            "args": {"title": title, "location": plan.location},
+            "args": {"title": title, "location": plan.location, "max_results": share},
         }
         for i, title in enumerate(plan.title_variants)
+        if title.lower() not in searched
     ]
+    return calls[:MAX_CALLS]
 
 
 def fetch_jobs(state: ScoutState) -> dict:
