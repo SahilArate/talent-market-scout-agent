@@ -40,7 +40,7 @@ def fetch_jobs(state: ScoutState) -> dict:
     notes = []
     for call in _model_tool_calls(plan):
         # Guardrail: country and freshness always follow the plan.
-        args = {**call["args"], "country": plan.country, "max_days_old": plan.max_days_old}
+        args = {**call["args"], "location": plan.location, "country": plan.country, "max_days_old": plan.max_days_old}
         try:
             message = search_jobs.invoke({**call, "args": args})
         except Exception as error:

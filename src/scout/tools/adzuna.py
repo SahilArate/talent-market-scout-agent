@@ -57,10 +57,11 @@ def search_jobs(
         "app_id": settings.adzuna_app_id.get_secret_value(),
         "app_key": settings.adzuna_app_key.get_secret_value(),
         "what": title,
-        "where": location,
         "max_days_old": max_days_old,
         "results_per_page": PAGE_SIZE,
     }
+    if location:
+        params["where"] = location
     jobs: list[Job] = []
     note = ""
     with httpx.Client(timeout=20) as client:
