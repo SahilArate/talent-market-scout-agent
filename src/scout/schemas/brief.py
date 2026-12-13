@@ -17,9 +17,7 @@ class BriefDraft(BaseModel):
 
     summary: str = Field(description="2-3 sentences on the market")
     insights: list[DraftInsight] = Field(min_length=3, max_length=6)
-    suggested_title: str
-    outlook: Outlook
-    outlook_reason: str = Field(description="One line")
+    suggested_title: str = Field(description="A job title for the ad, e.g. Data Analyst")
 
 
 class Insight(DraftInsight):

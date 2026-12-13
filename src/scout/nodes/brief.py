@@ -9,9 +9,7 @@ PROMPT = (
     "Use only the figures below. Never invent or recalculate a number.\n"
     "Cover demand, compensation and skills. If pay data is thin, say so.\n"
     "Job ads show demand, not how many candidates exist.\n"
-    "Outlook: 'Hard to fill' for high demand with scarce skills or premium pay, "
-    "'Competitive' for many employers hiring the same profile, "
-    "'Favourable' otherwise.\n\n"
+    "Never claim a trend or growth: the data is a single snapshot.\n\n"
     "Role: {role}\nLocation: {location}\nFigures: {figures}"
 )
 
@@ -26,8 +24,19 @@ def _salary_band(analysis: MarketAnalysis) -> str:
     )
 
 
+def _outlook(analysis: MarketAnalysis) -> tuple[str, str]:
+    """Rule-based outlook from demand. It does not measure candidate supply."""
+    total, recent = analysis.demand.total_postings, analysis.demand.posted_last_7_days
+    facts = f"{total} relevant ads, {recent} posted in the last 7 days."
+    if total >= 100 and recent / total >= 0.3:
+        return "Hard to fill", f"Very high hiring demand: {facts}"
+    if total >= 30:
+        return "Competitive", f"Many employers are hiring: {facts}"
+    return "Favourable", f"Limited competing demand, directional only: {facts}"
+
+
 def write_brief(state: ScoutState) -> dict:
-    """Model writes the wording; code adds numbers, confidence and notes."""
+    """Model writes the wording; code adds numbers, confidence and outlook."""
     plan, analysis = state["plan"], state["analysis"]
 
     def structured(tier):
@@ -47,6 +56,7 @@ def write_brief(state: ScoutState) -> dict:
         confidence, count = rate(item.topic, analysis)
         insights.append(Insight(**item.model_dump(), confidence=confidence, posting_count=count))
 
+    outlook, reason = _outlook(analysis)
     brief = MarketBrief(
         summary=draft.summary,
         insights=insights,
@@ -55,8 +65,8 @@ def write_brief(state: ScoutState) -> dict:
             salary_band=_salary_band(analysis),
             top_skills=[s.skill for s in analysis.skills[:5]],
         ),
-        outlook=draft.outlook,
-        outlook_reason=draft.outlook_reason,
+        outlook=outlook,
+        outlook_reason=reason,
         run_notes=state.get("answers", []) + state.get("notes", []),
     )
     return {"brief": brief}
