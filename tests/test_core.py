@@ -77,3 +77,13 @@ def test_no_postings_gives_an_honest_brief_without_the_model():
     brief = write_brief(state)["brief"]
     assert brief.summary.startswith("The jobs search failed.")
     assert brief.insights == []
+
+
+def test_unrelated_titles_are_removed():
+    from scout.services.relevance import filter_relevant
+
+    titles = ["Data Analyst - SQL", "Senior Data Analyst", "Data Analytics Lead", "Sales Executive",
+              "Data Entry Operator"]
+    jobs = [job(str(i), title=title) for i, title in enumerate(titles)]
+    kept = [j.title for j in filter_relevant(jobs, ["Data Analyst"])]
+    assert kept == titles[:3]

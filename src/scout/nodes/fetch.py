@@ -3,6 +3,7 @@ from scout.schemas.plan import SearchPlan
 from scout.services.dedupe import dedupe
 from scout.services.llm import get_llm
 from scout.tools.adzuna import search_jobs
+from scout.services.relevance import filter_relevant
 
 PROMPT = (
     "Call search_jobs to collect postings for this plan. Make one call per "
@@ -48,4 +49,8 @@ def fetch_jobs(state: ScoutState) -> dict:
             continue
         jobs += message.artifact
         notes.append(message.content)
-    return {"jobs": dedupe(jobs), "notes": notes}
+    unique = dedupe(jobs)
+    relevant = filter_relevant(unique, [plan.role, *plan.title_variants])
+    if removed := len(unique) - len(relevant):
+        notes.append(f"Removed {removed} postings with unrelated job titles.")
+    return {"jobs": relevant, "notes": notes}
