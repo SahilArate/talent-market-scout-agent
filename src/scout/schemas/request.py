@@ -24,3 +24,7 @@ class ClarityCheck(BaseModel):
 
     is_clear: bool
     questions: list[str] = Field(default_factory=list, max_length=3)
+    country_code: str | None = Field(
+        None,
+        description="Two-letter ISO code of the country to search, after applying the user's answers",
+    )

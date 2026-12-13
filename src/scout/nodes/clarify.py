@@ -2,10 +2,13 @@ from langgraph.types import interrupt
 
 from scout.graph.state import ScoutState
 from scout.prompts.clarity import CLARITY_PROMPT
-from scout.schemas.request import ClarityCheck
+from scout.schemas.request import ClarityCheck, CountryCode
 from scout.services.llm import get_llm
+from typing import get_args
+
 
 MAX_ROUNDS = 2
+SUPPORTED = get_args(CountryCode)
 
 
 def check_clarity(state: ScoutState) -> dict:
@@ -24,6 +27,14 @@ def check_clarity(state: ScoutState) -> dict:
             "answers": "\n".join(answers) or "none",
         }
     )
+    code = (result.country_code or "").lower()
+    if code and code not in SUPPORTED:
+        return {
+            "questions": [
+                "Job data is not available for that country. Which city should I "
+                f"search instead? Supported countries: {', '.join(SUPPORTED).upper()}."
+            ]
+        }
     return {"questions": [] if result.is_clear else result.questions}
 
 
