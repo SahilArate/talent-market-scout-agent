@@ -37,8 +37,8 @@ def run(graph_input) -> None:
 
 
 def show_report(values: dict) -> None:
-    brief, request = values["brief"], values["request"]
-    report = to_markdown(brief, f"Market brief: {request.role}, {request.location}")
+    brief = values["brief"]
+    report = to_markdown(brief, brief_title(values["plan"]))
     st.markdown(report)
 
     left, right = st.columns(2)

@@ -5,7 +5,7 @@ from langgraph.types import Command
 
 from scout.graph.builder import build_graph
 from scout.schemas.request import HiringRequest
-from scout.services.report import to_markdown
+from scout.services.report import brief_title, to_markdown
 
 
 def main() -> None:
@@ -40,7 +40,7 @@ def main() -> None:
         result = graph.invoke(Command(resume=answer), config)
 
     brief = result["brief"]
-    report = to_markdown(brief, f"Market brief: {args.role}, {args.location}")
+    report = to_markdown(brief, brief_title(result["plan"]))
     print(report)
 
     if args.save:

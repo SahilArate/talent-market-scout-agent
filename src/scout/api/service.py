@@ -72,8 +72,8 @@ def stream_run(run_id: str, graph_input) -> Iterator[RunEvent]:
         yield RunEvent(
             type="result",
             run_id=run_id,
-            brief=brief,
-            markdown=to_markdown(brief, f"Market brief: {request.role}, {request.location}"),
+            brief = values["brief"]
+            markdown=to_markdown(brief, brief_title(values["plan"])),
             evidence=_evidence(values),
         )
     except Exception:

@@ -1,4 +1,10 @@
 from scout.schemas.brief import MarketBrief
+from scout.schemas.plan import SearchPlan
+
+
+def brief_title(plan: SearchPlan) -> str:
+    """Title from what was actually searched, not what was first typed."""
+    return f"Market brief: {plan.role}, {plan.location or plan.country.upper()}"
 
 
 def to_markdown(brief: MarketBrief, title: str) -> str:
