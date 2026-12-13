@@ -1,0 +1,26 @@
+from scout.schemas.brief import MarketBrief
+
+
+def to_markdown(brief: MarketBrief, title: str) -> str:
+    """Render the brief as a readable report."""
+    rec = brief.recommendations
+    lines = [f"# {title}", "", "## Summary", brief.summary, "", "## Insights"]
+    lines += [
+        f"- **{i.topic.title()}** ({i.confidence} confidence, "
+        f"{i.posting_count} postings): {i.finding}"
+        for i in brief.insights
+    ]
+    lines += [
+        "",
+        "## Recommendations",
+        f"- **Job title:** {rec.job_title}",
+        f"- **Salary band:** {rec.salary_band}",
+        f"- **Top skills:** {', '.join(rec.top_skills) or 'Not enough data'}",
+        "",
+        "## Hiring outlook",
+        f"**{brief.outlook}:** {brief.outlook_reason}",
+        "",
+        "## Run notes",
+    ]
+    lines += [f"- {note}" for note in brief.run_notes]
+    return "\n".join(lines) + "\n"
