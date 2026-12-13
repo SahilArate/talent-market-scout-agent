@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     groq_model_smart: str = "openai/gpt-oss-120b"
     adzuna_app_id: SecretStr
     adzuna_app_key: SecretStr
+    frontend_origins: str = "http://localhost:3000"  # comma-separated
 
 
 @lru_cache
