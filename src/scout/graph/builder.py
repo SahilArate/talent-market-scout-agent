@@ -5,6 +5,7 @@ from langgraph.graph import END, START, StateGraph
 from scout.graph.routing import route_after_clarity, route_after_fetch
 from scout.graph.state import ScoutState
 from scout.nodes.analyse import analyse_market
+from scout.nodes.brief import write_brief
 from scout.nodes.broaden import broaden_search
 from scout.nodes.clarify import ask_user, check_clarity
 from scout.nodes.extract import extract_skills
@@ -20,6 +21,9 @@ STATE_TYPES = [
     ("scout.schemas.analysis", "DemandStats"),
     ("scout.schemas.analysis", "SalaryStats"),
     ("scout.schemas.analysis", "SkillStat"),
+    ("scout.schemas.brief", "MarketBrief"),
+    ("scout.schemas.brief", "Insight"),
+    ("scout.schemas.brief", "Recommendations"),
 ]
 
 
@@ -33,6 +37,7 @@ def build_graph():
     builder.add_node("broaden_search", broaden_search)
     builder.add_node("extract_skills", extract_skills)
     builder.add_node("analyse_market", analyse_market)
+    builder.add_node("write_brief", write_brief)
 
     builder.add_edge(START, "check_clarity")
     builder.add_conditional_edges(
@@ -49,7 +54,8 @@ def build_graph():
     )
     builder.add_edge("broaden_search", "fetch_jobs")
     builder.add_edge("extract_skills", "analyse_market")
-    builder.add_edge("analyse_market", END)
+    builder.add_edge("analyse_market", "write_brief")
+    builder.add_edge("write_brief", END)
 
     serde = JsonPlusSerializer(allowed_msgpack_modules=STATE_TYPES)
     return builder.compile(checkpointer=InMemorySaver(serde=serde))
