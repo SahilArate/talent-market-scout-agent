@@ -23,4 +23,4 @@ A LangGraph `StateGraph`: check clarity → plan → fetch → (broaden) → ext
 2. A relevance filter and employer-name merging.
 3. A hand-labelled set of postings to measure skill extraction accuracy.
 4. Search plan approval (a second pause) and saved user preferences.
-5. Persistent checkpoints and a public deployment.
+5. Persistent checkpoints and usage limits for the public demo.
